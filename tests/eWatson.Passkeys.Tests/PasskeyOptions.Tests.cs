@@ -38,6 +38,25 @@ public sealed class PasskeyOptionsTests
         options.Origins.ShouldBe(["http://localhost:4200", "http://localhost:5000"]);
     }
 
+    [Fact]
+    public void AddPasskeys_WithLogging_AllServicesCanBeCreated()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddPasskeys(o =>
+        {
+            o.ServerDomain = "example.com";
+            o.ServerName = "Example";
+            o.Origins.Add("https://example.com");
+        });
+
+        Should.NotThrow(() => services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true,
+        }).Dispose());
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

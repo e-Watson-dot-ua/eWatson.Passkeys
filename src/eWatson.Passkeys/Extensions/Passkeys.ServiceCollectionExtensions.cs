@@ -1,4 +1,6 @@
+using eWatson.Passkeys.Ceremonies;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace eWatson.Passkeys.Extensions;
 
@@ -28,6 +30,8 @@ public static class PasskeysServiceCollectionExtensions
         options.Validate();
 
         services.AddSingleton(options);
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<PendingCeremonies>();
         return services;
     }
 }
