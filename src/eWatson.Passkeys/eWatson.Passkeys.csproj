@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Passkey (WebAuthn) sign-in without ASP.NET Core: server settings. Registration and sign-in ceremonies are in development.</Description>
+    <PackageTags>passkey;webauthn;fido2;authentication</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\eWatson.Primitives\eWatson.Primitives.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+</Project>
