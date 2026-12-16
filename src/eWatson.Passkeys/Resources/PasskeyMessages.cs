@@ -24,6 +24,12 @@ internal static class PasskeyMessages
     public static string OriginOutsideDomain(string origin, string domain)
         => Format("OriginOutsideDomain", origin, domain);
 
+    public static string RegistrationExpired()
+        => Rm.GetString("RegistrationExpired", CultureInfo.InvariantCulture)!;
+
+    public static string RegistrationInvalid()
+        => Rm.GetString("RegistrationInvalid", CultureInfo.InvariantCulture)!;
+
     private static string Format(string key, params object?[] args)
         => string.Format(CultureInfo.InvariantCulture,
             Rm.GetString(key, CultureInfo.InvariantCulture)!, args);

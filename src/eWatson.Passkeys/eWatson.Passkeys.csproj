@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>Passkey (WebAuthn) sign-in without ASP.NET Core: server settings. Registration and sign-in ceremonies are in development.</Description>
+    <Description>Passkey (WebAuthn) sign-in without ASP.NET Core: registration of passkeys. Sign-in is in development.</Description>
     <PackageTags>passkey;webauthn;fido2;authentication</PackageTags>
   </PropertyGroup>
 
@@ -10,6 +10,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Fido2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
   </ItemGroup>

@@ -1,4 +1,5 @@
 using eWatson.Passkeys.Ceremonies;
+using eWatson.Passkeys.Registration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -10,7 +11,8 @@ namespace eWatson.Passkeys.Extensions;
 public static class PasskeysServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the passkey settings. Wrong settings fail here, at start-up.
+    /// Registers passkey ceremonies. Wrong settings fail here, at start-up.
+    /// The application registers its own <see cref="IPasskeyStore"/>.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configure">Sets the server domain, its name and the allowed origins.</param>
@@ -32,6 +34,8 @@ public static class PasskeysServiceCollectionExtensions
         services.AddSingleton(options);
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<PendingCeremonies>();
+        services.AddSingleton<PasskeyServer>();
+        services.AddScoped<IPasskeyRegistration, PasskeyRegistration>();
         return services;
     }
 }

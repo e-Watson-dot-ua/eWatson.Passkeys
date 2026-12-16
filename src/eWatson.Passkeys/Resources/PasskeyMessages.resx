@@ -55,4 +55,10 @@
   <data name="OriginOutsideDomain" xml:space="preserve">
     <value>Passkey setting Origins: '{0}' does not belong to ServerDomain '{1}'.</value>
   </data>
+  <data name="RegistrationExpired" xml:space="preserve">
+    <value>The passkey registration has expired. Start again.</value>
+  </data>
+  <data name="RegistrationInvalid" xml:space="preserve">
+    <value>The passkey could not be registered.</value>
+  </data>
 </root>

@@ -18,6 +18,7 @@ public sealed class PasskeyOptions
 
     /// <summary>
     /// Gets or sets the name the browser may show while a passkey is registered.
+    /// One registration can have its own: <see cref="Registration.PasskeyRegistrationRequest.ServerName"/>.
     /// </summary>
     public string ServerName { get; set; } = string.Empty;
 

@@ -1,4 +1,5 @@
 using eWatson.Passkeys.Extensions;
+using eWatson.Passkeys.Tests.Fixtures;
 using eWatson.Primitives.Guards.Exceptions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -43,6 +44,7 @@ public sealed class PasskeyOptionsTests
     {
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddSingleton<IPasskeyStore, FakePasskeyStore>();
         services.AddPasskeys(o =>
         {
             o.ServerDomain = "example.com";
