@@ -9,18 +9,23 @@ Passkey (WebAuthn) sign-in for .NET: registration of passkeys and sign-in with t
 - **eWatson.Passkeys** - the ceremonies, without ASP.NET Core: `AddPasskeys`, `IPasskeyRegistration`,
   `IPasskeySignIn`, one-time registration codes (`RegistrationCode`); the application implements the storage
   of passkeys (`IPasskeyStore`).
+- **eWatson.Passkeys.AspNetCore** - for ASP.NET Core: the access token and its cookie (`AddPasskeyToken`),
+  authentication by the cookie with a check of the open session on every request
+  (`AddPasskeyAuthentication`; the application implements `IPasskeySessions`), a rate limit for passkey
+  requests (`AddPasskeyRateLimit`).
 
-Planned, in development: `eWatson.Passkeys.AspNetCore` (token and cookie, session check, rate limit, ready
-endpoints, browser script). All packages of this repository share one version.
+Planned, in development: ready endpoints and a browser script in `eWatson.Passkeys.AspNetCore`. All packages
+of this repository share one version.
 
-The package targets `net10.0` only.
+The packages target `net10.0` only.
 
 ## What the Library Does and Does Not Do
 
 The library runs the two steps of each ceremony and verifies the answer of the device: challenge, domain,
 origin, flags, signature, counter, owner. It stores nothing. The application keeps its users, stores the
 passkeys, stores the counter after a sign-in and opens its own session: in its own transaction, with its own
-audit.
+audit. `eWatson.Passkeys.AspNetCore` issues the token for that session and asks the application, on every
+request, whether it is still open; the sessions themselves stay with the application.
 
 - A passkey is bound to one domain. A library shares code, not the sign-in: each application has its own
   registration.
@@ -159,6 +164,85 @@ user by the code; the reason of a rejection is only in the log.
 | `passkeys.registration.invalid` | The answer of the device was rejected. |
 | `passkeys.signin.expired` | The sign-in is unknown, already answered or older than 5 minutes: start again. |
 | `passkeys.signin.invalid` | The answer was rejected, or its passkey is unknown or revoked. |
+
+## ASP.NET Core
+
+`eWatson.Passkeys.AspNetCore` turns a verified sign-in into an access token in a cookie and authenticates
+every request by it.
+
+### Registration
+
+```csharp
+builder.Services.AddPasskeyToken(o =>
+{
+    o.SigningKey = Convert.FromBase64String(builder.Configuration["Token:SigningKey"]!); // secret, >= 256 bits
+    o.Issuer = "my-app";
+    o.Audience = "my-app";
+    o.Lifetime = TimeSpan.FromHours(12);          // the default; no refresh, then sign in again
+    o.CookieName = "__Host-my-app-token";          // must start with __Host-
+});
+builder.Services.AddPasskeyAuthentication();     // JwtBearer, the default scheme
+builder.Services.AddScoped<IPasskeySessions, MySessions>();
+builder.Services.AddPasskeyRateLimit();           // 10 at once, then 1 every 6 seconds, per address
+
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+```
+
+### Sessions
+
+The application keeps its sessions. Every request asks whether the token's session is still open, in a
+scope of its own, so a database connection goes back to the pool at once:
+
+```csharp
+public sealed class MySessions(MyDb db) : IPasskeySessions
+{
+    public async Task<IReadOnlyList<Claim>?> FindActiveAsync(PasskeySession session, CancellationToken ct)
+    {
+        // Open: not signed out, passkey not revoked, the user still exists.
+        var role = await db.FindRoleOfOpenSessionAsync(session.SessionId, session.UserId, ct);
+        return role is null ? null : [new Claim(ClaimTypes.Role, role)];
+    }
+}
+```
+
+`null` means not open: the request is not authenticated (401). The claims returned are added to the user;
+the token itself carries only `sub` (user), `passkey` and `jti` (session). Any other claim in a token was
+written by someone who has the key, and is removed.
+
+### Signing In and Out
+
+```csharp
+// After signIn.CompleteAsync succeeded and the application opened its session:
+PasskeyAccessToken token = issuer.Issue(new PasskeySession(sessionId, userId, passkeyId));
+cookie.Append(httpContext.Response, token);   // PasskeyTokenIssuer and PasskeyTokenCookie from DI
+
+// Sign-out: close the session in the application, then
+cookie.Delete(httpContext.Response);
+```
+
+The token is read only from the cookie, never from the `Authorization` header. The cookie is HttpOnly,
+Secure and SameSite=Strict; browsers count `http://localhost` as secure, so development works.
+
+### Rate Limit and Long Requests
+
+Put the policy on the passkey endpoints; the limit is per client address, so a flood from one machine does
+not lock out the others. Behind a proxy, set up forwarded headers so the address is the client's.
+
+```csharp
+app.MapPost("/auth/passkeys/sign-in", SignIn).RequireRateLimiting(PasskeyRateLimit.Policy);
+```
+
+A request that stays open long, such as an event stream, was authenticated only at its start. Ask again
+from time to time with `PasskeySessionCheck` (from DI):
+
+```csharp
+if (!await sessionCheck.IsStillOpenAsync(httpContext.User, ct))
+{
+    // The token expired or the session was closed: end the stream.
+}
+```
 
 ## Versioning
 

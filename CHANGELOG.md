@@ -2,6 +2,30 @@
 
 All packages of this repository share one version.
 
+## 1.0.0-preview.3 (2026-12-18)
+
+### Added
+
+- The package `eWatson.Passkeys.AspNetCore`, for ASP.NET Core. `eWatson.Passkeys` is unchanged.
+- `AddPasskeyToken` with `PasskeyTokenOptions`: signing key (at least 256 bits), issuer, audience, lifetime
+  (12 hours by default) and the cookie name, which must start with `__Host-`; checked at start-up, a message
+  never shows the key.
+- `PasskeyTokenIssuer`: the access token (HMAC-SHA256) for a `PasskeySession`, with `sub` (user), `passkey`
+  and `jti` (session) only; times in whole seconds. `PasskeyAccessToken` hides the token in `ToString`.
+- `PasskeyTokenCookie`: writes the token as an HttpOnly, Secure, SameSite=Strict cookie expiring with it,
+  removes it with the same attributes, reads it back.
+- `AddPasskeyAuthentication`: JwtBearer as the default scheme, the token from the cookie only, no clock
+  skew. Every request asks the application's `IPasskeySessions` whether the session is still open and adds
+  the claims it gives, such as the role; claims the issuer never writes are removed from the token first.
+- `PasskeySessionCheck.IsStillOpenAsync`: checks a long request (an event stream) again.
+- `AddPasskeyRateLimit` with `PasskeyRateLimitOptions`: the policy `passkeys`, a token bucket per client
+  address (10 at once, then 1 every 6 seconds by default); the policy itself answers 429.
+
+### Dependencies
+
+- `eWatson.Passkeys.AspNetCore` takes `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.15 (MIT) and
+  `Microsoft.Bcl.Cryptography` 10.0.16 (MIT) directly: JwtBearer brings 10.0.2, which has CVE-2026-128145.
+
 ## 1.0.0-preview.2 (2026-12-18)
 
 ### Added
