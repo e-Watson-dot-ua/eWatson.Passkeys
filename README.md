@@ -131,6 +131,26 @@ user by the code; the reason of a rejection is only in the log.
 | `passkeys.signin.expired` | The sign-in is unknown, already answered or older than 5 minutes: start again. |
 | `passkeys.signin.invalid` | The answer was rejected, or its passkey is unknown or revoked. |
 
+## Versioning
+
+[Semantic Versioning 2.0](https://semver.org). All packages of this repository share one version
+(`Directory.Build.props`).
+
+- **Until 1.0.0: previews** `1.0.0-preview.N`. The API may still change; a breaking change only raises N and
+  is described in `CHANGELOG.md`.
+- **Every build another project gets has its own number.** Never rebuild a version with other content:
+  NuGet caches a package by its version, and the other project would silently keep the old content.
+- **1.0.0 is released when** (author 2026-12-18):
+  - the core and `eWatson.Passkeys.AspNetCore` are done (token and cookie, session check, rate limit,
+    endpoints, browser script, one-time registration codes);
+  - Tertia signs in through the library only, with no sign-in code of its own;
+  - Tertia has used it for several weeks without a change of the API;
+  - this README describes everything the packages contain.
+- **From 1.0.0**, a breaking change needs a new major version.
+- **A release:** one commit `chore: Release X.Y.Z` (the version in `Directory.Build.props`, the date in
+  `CHANGELOG.md`), the tag `vX.Y.Z` on it, `build-package.ps1`, then the packages are copied to the projects
+  that use them.
+
 ## Licence
 
 MIT, see [LICENSE](LICENSE).

@@ -55,3 +55,7 @@ eWatson.Passkeys.AspNetCore   ← planned: token and cookie, session check, rate
 ## Testing
 
 Tests use **xUnit** and **Shouldly**. `Fixtures/SoftwareAuthenticator` answers registration and sign-in as a device would, so whole ceremonies run without a browser; `Fixtures/FakePasskeyStore` keeps passkeys in a list. Test class naming mirrors the subject: `PasskeyRegistrationTests`, `PasskeySignInTests`.
+
+## Versioning
+
+Semantic Versioning 2.0, one version for all packages; the rules and the conditions for 1.0.0 are in `README.md` (Versioning). In short: `1.0.0-preview.N` until then, a new N for every build another project gets (never rebuild a version with other content), a breaking change described in `CHANGELOG.md`. A release is one commit `chore: Release X.Y.Z` with the tag `vX.Y.Z`.
