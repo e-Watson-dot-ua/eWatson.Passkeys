@@ -39,6 +39,10 @@ builder.Services.AddScoped<IPasskeyAccounts, SampleAccounts>();
 
 var app = builder.Build();
 
+// The page: wwwroot/index.html at "/".
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
