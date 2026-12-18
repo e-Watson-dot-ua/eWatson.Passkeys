@@ -3,8 +3,9 @@
     Build and package eWatson.Passkeys NuGet packages.
 
 .DESCRIPTION
-    This script builds the eWatson.Passkeys solution and creates NuGet packages for all
-    projects. Packages are output to the ./nupkgs directory.
+    This script runs the tests of the browser script (Node.js needed), builds the
+    eWatson.Passkeys solution and creates NuGet packages for all projects. Packages are
+    output to the ./nupkgs directory.
 
 .PARAMETER Version
     Override the package version. If not specified, uses version from
@@ -94,6 +95,19 @@ if ($Clean) {
     Get-ChildItem -Path $OutputDir -Filter *.snupkg | Remove-Item -Force
     Write-Success "Cleaned output directory"
 }
+
+# Browser script tests: Node's own runner, no npm package. Node is needed to pack.
+Write-Step "Testing the browser script"
+if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
+    Write-Error-Message "Node.js not found: it runs the tests of the browser script (node --test)"
+    exit 1
+}
+& node --test (Join-Path $PSScriptRoot 'tests/eWatson.Passkeys.Scripts.Tests')
+if ($LASTEXITCODE -ne 0) {
+    Write-Error-Message "Browser script tests failed"
+    exit $LASTEXITCODE
+}
+Write-Success "Browser script tests passed"
 
 # Build arguments
 $buildArgs = @(

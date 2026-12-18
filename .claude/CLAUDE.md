@@ -12,11 +12,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Build & test
 dotnet build eWatson.Passkeys.slnx
 dotnet test eWatson.Passkeys.slnx
+node --test tests/eWatson.Passkeys.Scripts.Tests   # the browser script: Node, no npm package
 
 # Run a single test by name (filter)
 dotnet test --filter "FullyQualifiedName~PasskeySignInTests"
 
-# Build & pack NuGet (outputs to ./nupkgs)
+# Build & pack NuGet (outputs to ./nupkgs); runs the browser script tests first
 .\build-package.ps1                          # Release, with symbols
 .\build-package.ps1 -Version 1.0.0-preview.2 # specific version
 ```
