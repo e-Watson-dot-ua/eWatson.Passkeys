@@ -33,7 +33,9 @@ eWatson.Passkeys.AspNetCore   ← for ASP.NET Core: AddPasskeyToken (PasskeyToke
                                 AddPasskeyAuthentication (JwtBearer from the cookie; IPasskeySessions implemented by the
                                 application; PasskeySessionCheck), AddPasskeyRateLimit (policy "passkeys").
                                 MapPasskeyEndpoints (ready endpoints; IPasskeyAccounts implemented by the application;
-                                errors as ProblemDetails with "code"). Planned: browser script
+                                errors as ProblemDetails with "code"). MapPasskeyScript (the browser script
+                                Scripts/passkeys.js: plain ES module, no build, embedded resource; tests in
+                                tests/eWatson.Passkeys.Scripts.Tests with node --test)
 ```
 
 - The library verifies; the application stores. Nothing here writes a passkey, a counter or a session.

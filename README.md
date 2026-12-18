@@ -13,10 +13,10 @@ Passkey (WebAuthn) sign-in for .NET: registration of passkeys and sign-in with t
   authentication by the cookie with a check of the open session on every request
   (`AddPasskeyAuthentication`; the application implements `IPasskeySessions`), a rate limit for passkey
   requests (`AddPasskeyRateLimit`), ready endpoints for registration, sign-in and sign-out
-  (`MapPasskeyEndpoints`; the application implements `IPasskeyAccounts`).
+  (`MapPasskeyEndpoints`; the application implements `IPasskeyAccounts`), and a browser script for those
+  endpoints, served from the package (`MapPasskeyScript`).
 
-Planned, in development: a browser script in `eWatson.Passkeys.AspNetCore`. All packages of this repository
-share one version.
+All packages of this repository share one version.
 
 The packages target `net10.0` only.
 
@@ -298,6 +298,70 @@ with the credential id the answer showed (not verified) and the client's address
 Failures are ProblemDetails with the error's text as `title` and its code as `code`: the codes in
 [Errors](#errors) with 400, and the application's own with the status of their kind (`Validation` 400,
 `Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409, `Internal` 500).
+
+### Browser Script
+
+The page's half of the ready endpoints: an ES module without dependencies and without a build step, served
+from the package itself, so nothing is loaded from elsewhere.
+
+```csharp
+app.MapPasskeyScript("/passkeys.js");             // GET, open to anyone, not rate limited
+```
+
+```html
+<button id="sign-in">Sign in with a passkey</button>
+<script type="module">
+  import { register, signIn, signOut, PasskeyError } from '/passkeys.js';
+
+  const texts = {
+    'passkeys.unsupported': 'This browser cannot use passkeys.',
+    'passkeys.offline': 'No connection to the server.',
+  };
+
+  document.getElementById('sign-in').onclick = async () => {
+    try {
+      await signIn('/auth/passkeys');           // the prefix of MapPasskeyEndpoints
+      location.href = '/';                      // the token cookie is set
+    } catch (error) {
+      if (!(error instanceof PasskeyError)) throw error;
+      if (error.code !== 'passkeys.cancelled') {
+        alert(texts[error.code] ?? (error.title || 'Sign-in failed.'));
+      }
+    }
+  };
+
+  // Registration with a one-time code; the body goes to FindRegistrantAsync as it is:
+  //   await register('/auth/passkeys', { code });
+  // A signed-in user adding a passkey sends no body: await register('/auth/passkeys');
+  // await signOut('/auth/passkeys');
+</script>
+```
+
+| Function | Does |
+| --- | --- |
+| `register(prefix, body?)` | Options for the user the application finds by `body`, the system prompt, the passkey stored. Does not sign in. |
+| `signIn(prefix)` | The device offers its own passkeys; the server sets the token cookie. |
+| `signOut(prefix)` | The server ends the session and removes the cookie. Needs no passkey support. |
+
+Each resolves on success and otherwise rejects with a `PasskeyError`: `code` (stable, choose the text by it),
+`status` (HTTP status, 0 when the server did not answer) and `title` (the server's text, empty for the
+script's own codes). Its codes are the server's (see [Errors](#errors) and the application's own) and these:
+
+| Code | Meaning |
+| --- | --- |
+| `passkeys.unsupported` | No passkeys in this browser (old, or the page is not secure), or the device gave no answer. Checked before the server is asked. |
+| `passkeys.cancelled` | The user closed the prompt, or it timed out. Usually nothing to show. |
+| `passkeys.exists` | Registration: this device already holds a passkey of this user. |
+| `passkeys.offline` | No connection to the server. |
+| `passkeys.failed` | Any other failure of the device, or an answer of the server that is no ProblemDetails (a proxy's page). |
+
+The script also exports its conversions between the server's JSON (binary fields in base64url) and what
+`navigator.credentials` takes and gives: `creationOptionsFromJson`, `requestOptionsFromJson`,
+`registrationToJson`, `signInToJson`, `fromBase64Url`, `toBase64Url`. They are for a page that runs the
+ceremony itself; with the functions above it never needs them.
+
+The script is cached with an ETag and `Cache-Control: no-cache`: the browser asks every time and gets 304 until
+the package changes, so a new version is used at once.
 
 ## Versioning
 

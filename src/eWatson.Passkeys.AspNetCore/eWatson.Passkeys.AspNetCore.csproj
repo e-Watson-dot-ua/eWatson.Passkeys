@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>Passkey (WebAuthn) sign-in for ASP.NET Core: the access token and its cookie, the check of the open session, the rate limit, ready endpoints for registration, sign-in and sign-out.</Description>
+    <Description>Passkey (WebAuthn) sign-in for ASP.NET Core: the access token and its cookie, the check of the open session, the rate limit, ready endpoints for registration, sign-in and sign-out, and a browser script for them.</Description>
     <PackageTags>$(PackageTags);aspnetcore</PackageTags>
   </PropertyGroup>
 
