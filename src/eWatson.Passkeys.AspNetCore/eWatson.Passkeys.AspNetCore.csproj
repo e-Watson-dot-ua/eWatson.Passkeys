@@ -23,4 +23,9 @@
     <InternalsVisibleTo Include="eWatson.Passkeys.AspNetCore.Tests" />
   </ItemGroup>
 
+  <!-- The browser script, served by MapPasskeyScript. A fixed name, whatever the folder. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\passkeys.js" LogicalName="eWatson.Passkeys.AspNetCore.passkeys.js" />
+  </ItemGroup>
+
 </Project>
