@@ -36,7 +36,8 @@ usage() {
     cat << EOF
 Usage: $0 [OPTIONS]
 
-Build and package eWatson.Passkeys NuGet packages.
+Build and package eWatson.Passkeys NuGet packages. Runs the tests of the browser script
+first (Node.js needed).
 
 OPTIONS:
     -v, --version VERSION       Override package version
@@ -108,6 +109,18 @@ if [ "$CLEAN" = true ]; then
     rm -f "$OUTPUT_DIR"/*.snupkg
     write_success "Cleaned output directory"
 fi
+
+# Browser script tests: Node's own runner, no npm package. Node is needed to pack.
+write_step "Testing the browser script"
+if ! command -v node > /dev/null 2>&1; then
+    write_error "Node.js not found: it runs the tests of the browser script (node --test)"
+    exit 1
+fi
+if ! node --test tests/eWatson.Passkeys.Scripts.Tests; then
+    write_error "Browser script tests failed"
+    exit 1
+fi
+write_success "Browser script tests passed"
 
 # Build solution
 if [ "$SKIP_BUILD" = false ]; then

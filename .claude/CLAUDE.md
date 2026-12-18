@@ -12,11 +12,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Build & test
 dotnet build eWatson.Passkeys.slnx
 dotnet test eWatson.Passkeys.slnx
+node --test tests/eWatson.Passkeys.Scripts.Tests   # the browser script: Node, no npm package
 
 # Run a single test by name (filter)
 dotnet test --filter "FullyQualifiedName~PasskeySignInTests"
 
-# Build & pack NuGet (outputs to ./nupkgs)
+# Build & pack NuGet (outputs to ./nupkgs); runs the browser script tests first
 .\build-package.ps1                          # Release, with symbols
 .\build-package.ps1 -Version 1.0.0-preview.2 # specific version
 ```
@@ -32,7 +33,9 @@ eWatson.Passkeys.AspNetCore   ← for ASP.NET Core: AddPasskeyToken (PasskeyToke
                                 AddPasskeyAuthentication (JwtBearer from the cookie; IPasskeySessions implemented by the
                                 application; PasskeySessionCheck), AddPasskeyRateLimit (policy "passkeys").
                                 MapPasskeyEndpoints (ready endpoints; IPasskeyAccounts implemented by the application;
-                                errors as ProblemDetails with "code"). Planned: browser script
+                                errors as ProblemDetails with "code"). MapPasskeyScript (the browser script
+                                Scripts/passkeys.js: plain ES module, no build, embedded resource; tests in
+                                tests/eWatson.Passkeys.Scripts.Tests with node --test)
 ```
 
 - The library verifies; the application stores. Nothing here writes a passkey, a counter or a session.

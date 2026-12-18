@@ -2,6 +2,20 @@
 
 All packages of this repository share one version.
 
+## 1.0.0-preview.5 (2026-12-18)
+
+### Added
+
+- The browser script in `eWatson.Passkeys.AspNetCore`, for the endpoints of `MapPasskeyEndpoints`: a plain ES
+  module without dependencies or a build step, embedded in the package. `eWatson.Passkeys` is unchanged.
+- `MapPasskeyScript(path)`: serves the script with `GET`, open to anyone and not rate limited; ETag (SHA-256
+  of the content), `Cache-Control: no-cache` and `nosniff`, 304 for a matching `If-None-Match`.
+- The script exports `register(prefix, body)`, `signIn(prefix)` and `signOut(prefix)`, which reject with a
+  `PasskeyError` (`code`, `status`, `title`): the server's code, or `passkeys.unsupported`,
+  `passkeys.cancelled`, `passkeys.exists`, `passkeys.offline`, `passkeys.failed`. Also its conversions between
+  the server's JSON (base64url) and `navigator.credentials`.
+- `build-package` runs the script's tests (`node --test`) before packing: Node is needed to build.
+
 ## 1.0.0-preview.4 (2026-12-18)
 
 ### Added
