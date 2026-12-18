@@ -9,8 +9,8 @@ namespace eWatson.Passkeys.AspNetCore.Extensions;
 public static class PasskeyTokenServiceCollectionExtensions
 {
     /// <summary>
-    /// Registers the token settings and <see cref="PasskeyTokenIssuer"/>. Wrong settings fail here,
-    /// at start-up.
+    /// Registers the token settings, <see cref="PasskeyTokenIssuer"/> and <see cref="PasskeyTokenCookie"/>.
+    /// Wrong settings fail here, at start-up.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configure">Sets the signing key, issuer, audience, lifetime and cookie name.</param>
@@ -32,6 +32,7 @@ public static class PasskeyTokenServiceCollectionExtensions
         services.AddSingleton(options);
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<PasskeyTokenIssuer>();
+        services.AddSingleton<PasskeyTokenCookie>();
         return services;
     }
 }
