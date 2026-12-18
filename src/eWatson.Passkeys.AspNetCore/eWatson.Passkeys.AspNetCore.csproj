@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>Passkey (WebAuthn) sign-in for ASP.NET Core: the access token and its cookie, the check of the open session, the rate limit.</Description>
+    <PackageTags>$(PackageTags);aspnetcore</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\eWatson.Passkeys\eWatson.Passkeys.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="eWatson.Passkeys.AspNetCore.Tests" />
+  </ItemGroup>
+
+</Project>
