@@ -4,7 +4,7 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 
 ## What This Repo Is
 
-**eWatson.Passkeys** is passkey (WebAuthn) sign-in for .NET 10, on Fido2. Every project under `src/` is a NuGet package of its own; all share the version in `Directory.Build.props`. Tests live under `tests/`. It started in the eWatson repository and depends on its `eWatson.Primitives` package.
+**eWatson.Passkeys** is passkey (WebAuthn) sign-in for .NET 10, on Fido2. Every project under `src/` is a NuGet package of its own; all share the version in `Directory.Build.props`. Tests live under `tests/`; a sample application (not packed) under `samples/`. It started in the eWatson repository and depends on its `eWatson.Primitives` package.
 
 ## Commands
 
@@ -13,6 +13,9 @@ This file provides guidance to Codex (Codex.ai/code) when working with code in t
 dotnet build eWatson.Passkeys.slnx
 dotnet test eWatson.Passkeys.slnx
 node --test tests/eWatson.Passkeys.Scripts.Tests   # the browser script: Node, no npm package
+
+# Run the sample application (in memory; http://localhost:5265)
+dotnet run --project samples/eWatson.Passkeys.Sample --launch-profile http
 
 # Run a single test by name (filter)
 dotnet test --filter "FullyQualifiedName~PasskeySignInTests"

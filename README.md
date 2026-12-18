@@ -48,6 +48,12 @@ request, whether it is still open; the sessions themselves stay with the applica
 The packages are in `./nupkgs`. `eWatson.Primitives` is taken from `packages/` (see `nuget.config`): the
 build works offline and needs no other repository.
 
+## Sample
+
+[`samples/eWatson.Passkeys.Sample`](samples/eWatson.Passkeys.Sample/README.md): a small application that signs
+in with passkeys only, on the ready endpoints and the browser script, with everything in memory. Run it with
+`dotnet run --project samples/eWatson.Passkeys.Sample --launch-profile http`.
+
 ## Usage
 
 ### Registration
