@@ -26,6 +26,9 @@ internal static class PasskeyProblem
             extensions: new Dictionary<string, object?> { [CodeKey] = error.Code });
     }
 
+    // A failed Result always carries its error; one without would be a bug of the application.
+    public static ResultError ErrorOf(ResultError? error) => error ?? ResultError.Internal();
+
     internal static int StatusOf(ErrorKind kind) => kind switch
     {
         ErrorKind.Unauthorized => StatusCodes.Status401Unauthorized,

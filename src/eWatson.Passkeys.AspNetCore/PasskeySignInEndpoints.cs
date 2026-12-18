@@ -1,4 +1,3 @@
-using System.Text.Json;
 using eWatson.Passkeys.SignIn;
 using eWatson.Primitives.Results;
 using Microsoft.AspNetCore.Http;
@@ -23,7 +22,7 @@ internal static class PasskeySignInEndpoints
         ArgumentNullException.ThrowIfNull(signIn);
 
         var challenge = signIn.Begin();
-        return TypedResults.Ok(new PasskeyChallengeResponse(challenge.CeremonyId, AsJson(challenge.OptionsJson)));
+        return TypedResults.Ok(new PasskeyChallengeResponse(challenge.CeremonyId, PasskeyJson.Parse(challenge.OptionsJson)));
     }
 
     public static async Task<Results<NoContent, ProblemHttpResult>> CompleteAsync(
@@ -42,19 +41,19 @@ internal static class PasskeySignInEndpoints
         ArgumentNullException.ThrowIfNull(issuer);
         ArgumentNullException.ThrowIfNull(cookie);
 
-        var responseJson = RawJson(request.Response);
+        var responseJson = PasskeyJson.Raw(request.Response);
         var client = ClientOf(http);
 
         var verified = await signIn.CompleteAsync(request.CeremonyId, responseJson, ct);
         if (verified.IsFailure)
         {
-            return await RejectAsync(ErrorOf(verified.ErrorDetails), responseJson, client, signIn, accounts, ct);
+            return await RejectAsync(PasskeyProblem.ErrorOf(verified.ErrorDetails), responseJson, client, signIn, accounts, ct);
         }
 
         var session = await accounts.OpenSessionAsync(verified.Value, client, ct);
         if (session.IsFailure)
         {
-            return await RejectAsync(ErrorOf(session.ErrorDetails), responseJson, client, signIn, accounts, ct);
+            return await RejectAsync(PasskeyProblem.ErrorOf(session.ErrorDetails), responseJson, client, signIn, accounts, ct);
         }
 
         cookie.Append(http.Response, issuer.Issue(session.Value));
@@ -74,24 +73,10 @@ internal static class PasskeySignInEndpoints
         return PasskeyProblem.From(error);
     }
 
-    // A failure always carries its error; one without would be a bug of the application.
-    private static ResultError ErrorOf(ResultError? error) => error ?? ResultError.Internal();
-
     // User-Agent not sent: null, not an empty text.
     private static PasskeyClient ClientOf(HttpContext http)
     {
         var userAgent = http.Request.Headers.UserAgent.ToString();
         return new PasskeyClient(http.Connection.RemoteIpAddress, userAgent.Length == 0 ? null : userAgent);
-    }
-
-    // Answer missing: empty text, rejected by the ceremony as not valid.
-    private static string RawJson(JsonElement response) =>
-        response.ValueKind == JsonValueKind.Undefined ? string.Empty : response.GetRawText();
-
-    // Options already JSON: sent as an object, the browser need not parse a string again.
-    private static JsonElement AsJson(string json)
-    {
-        using var document = JsonDocument.Parse(json);
-        return document.RootElement.Clone();
     }
 }

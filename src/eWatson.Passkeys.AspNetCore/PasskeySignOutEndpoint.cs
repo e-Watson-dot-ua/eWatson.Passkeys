@@ -37,7 +37,7 @@ internal static class PasskeySignOutEndpoint
         var ended = await accounts.EndSessionAsync(session, ct);
         if (ended.IsFailure)
         {
-            return PasskeyProblem.From(ended.ErrorDetails ?? ResultError.Internal());
+            return PasskeyProblem.From(PasskeyProblem.ErrorOf(ended.ErrorDetails));
         }
 
         cookie.Delete(response);
