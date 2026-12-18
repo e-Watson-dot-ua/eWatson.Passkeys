@@ -24,6 +24,12 @@ internal static class PasskeyTokenMessages
     public static string CookieNameInvalid(string? value)
         => Format("CookieNameInvalid", value);
 
+    public static string TokenNotRegistered()
+        => Rm.GetString("TokenNotRegistered", CultureInfo.InvariantCulture)!;
+
+    public static string SessionNotOpen()
+        => Rm.GetString("SessionNotOpen", CultureInfo.InvariantCulture)!;
+
     private static string Format(string key, params object?[] args)
         => string.Format(CultureInfo.InvariantCulture,
             Rm.GetString(key, CultureInfo.InvariantCulture)!, args);

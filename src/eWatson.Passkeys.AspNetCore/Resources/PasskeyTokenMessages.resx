@@ -55,4 +55,10 @@
   <data name="CookieNameInvalid" xml:space="preserve">
     <value>Passkey token setting CookieName '{0}' is not valid. Expected '__Host-' followed by a name without spaces or separators: '__Host-passkeys-token'.</value>
   </data>
+  <data name="TokenNotRegistered" xml:space="preserve">
+    <value>Passkey authentication needs the token settings: call AddPasskeyToken before AddPasskeyAuthentication.</value>
+  </data>
+  <data name="SessionNotOpen" xml:space="preserve">
+    <value>The session of the token is not open.</value>
+  </data>
 </root>
