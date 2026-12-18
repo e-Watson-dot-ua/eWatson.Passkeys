@@ -25,6 +25,16 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.5" />
   </ItemGroup>
 
+  <ItemGroup Label="ASP.NET Core">
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.15" />
+    <!--
+      Through Microsoft.IdentityModel.Tokens (JwtBearer). 10.0.2 has CVE-2026-128145 (denial of
+      service). Referenced directly, so the package asks its users for the fixed version too.
+      Remove once JwtBearer asks for 10.0.16 or newer.
+    -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
   <ItemGroup Label="Passkeys">
     <PackageVersion Include="Fido2" Version="4.3.3" />
   </ItemGroup>
