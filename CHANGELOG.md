@@ -2,6 +2,23 @@
 
 All packages of this repository share one version.
 
+## 1.0.0-preview.4 (2026-12-18)
+
+### Added
+
+- `MapPasskeyEndpoints(prefix)` in `eWatson.Passkeys.AspNetCore`: ready `POST` endpoints
+  `registration/options`, `registration`, `sign-in/options`, `sign-in` (anonymous) and `sign-out` (signed in
+  only), all with the rate limit policy `passkeys`. Sign-in sets the token cookie, sign-out removes it.
+  `eWatson.Passkeys` is unchanged.
+- `IPasskeyAccounts`, implemented by the application: `FindRegistrantAsync` (who registers, from the user and
+  the body in the application's own shape), `StoreAsync`, `OpenSessionAsync`, `EndSessionAsync` and the
+  optional `OnSignInFailedAsync`. The library opens no transaction.
+- `PasskeyRegistrant`, `PasskeyClient`, `PasskeySignInFailure`; the wire records `PasskeyChallengeResponse`
+  and `PasskeyAnswerRequest`. `PasskeyRegistrant` and `PasskeyAnswerRequest` hide the body and the answer in
+  `ToString`.
+- Failures of the endpoints are ProblemDetails with the error's text as `title` and its code as `code`; the
+  status by the error's kind.
+
 ## 1.0.0-preview.3 (2026-12-18)
 
 ### Added
