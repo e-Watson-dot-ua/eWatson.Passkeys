@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- A sample, not a package: dotnet pack of the solution skips it. -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <!-- Projects, not packages: the sample always matches the code of this repository. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\eWatson.Passkeys\eWatson.Passkeys.csproj" />
+    <ProjectReference Include="..\..\src\eWatson.Passkeys.AspNetCore\eWatson.Passkeys.AspNetCore.csproj" />
+  </ItemGroup>
+
+</Project>
