@@ -4,7 +4,8 @@
 
 .DESCRIPTION
     This script runs the tests of the browser script (Node.js needed), builds the
-    eWatson.Passkeys solution and creates NuGet packages for the projects under src/. Packages are
+    eWatson.Passkeys solution, runs its .NET tests and creates NuGet packages for the projects
+    under src/. Packages are
     output to the ./nupkgs directory.
 
 .PARAMETER Version
@@ -138,6 +139,31 @@ if (-not $SkipBuild) {
     }
     Write-Success "Build completed"
 }
+
+# .NET tests of the whole solution: no package from a build whose tests fail. After the build
+# above, the tests run on its output; with -SkipBuild, dotnet test builds them itself.
+Write-Step "Running the .NET tests ($Configuration)"
+$testArgs = @(
+    'test'
+    $SolutionFile
+    '--configuration', $Configuration
+)
+
+if ($SkipBuild) {
+    if ($Version) {
+        $testArgs += "-p:Version=$Version"
+    }
+}
+else {
+    $testArgs += '--no-build'
+}
+
+& dotnet @testArgs
+if ($LASTEXITCODE -ne 0) {
+    Write-Error-Message ".NET tests failed"
+    exit $LASTEXITCODE
+}
+Write-Success ".NET tests passed"
 
 # Pack arguments
 $packArgs = @(
