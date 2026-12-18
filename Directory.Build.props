@@ -31,10 +31,13 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
 
-  <!-- Central Package Management -->
+  <!--
+    Central Package Management. No transitive pinning: a pinned package becomes a dependency of every
+    package built here, so test-only versions (Microsoft.Extensions.Configuration and others) would
+    reach the users. Transitive versions come from the packages that bring them (Fido2).
+  -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
 
 </Project>
