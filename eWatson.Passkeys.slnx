@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/eWatson.Passkeys/eWatson.Passkeys.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/eWatson.Passkeys.Tests/eWatson.Passkeys.Tests.csproj" />
+  </Folder>
+</Solution>

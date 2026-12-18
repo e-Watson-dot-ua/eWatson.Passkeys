@@ -2,14 +2,10 @@
 
   <PropertyGroup>
     <Description>Passkey (WebAuthn) sign-in without ASP.NET Core: registration of passkeys and sign-in with them.</Description>
-    <PackageTags>passkey;webauthn;fido2;authentication</PackageTags>
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\eWatson.Primitives\eWatson.Primitives.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <PackageReference Include="eWatson.Primitives" />
     <PackageReference Include="Fido2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
