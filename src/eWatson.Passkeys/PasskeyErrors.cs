@@ -19,4 +19,17 @@ public static class PasskeyErrors
     /// </summary>
     public static ResultError RegistrationInvalid { get; } = new(
         ErrorKind.Validation, "passkeys.registration.invalid", PasskeyMessages.RegistrationInvalid());
+
+    /// <summary>
+    /// The sign-in is unknown, already answered or older than 5 minutes: the user starts again.
+    /// </summary>
+    public static ResultError SignInExpired { get; } = new(
+        ErrorKind.Validation, "passkeys.signin.expired", PasskeyMessages.SignInExpired());
+
+    /// <summary>
+    /// The answer of the device was rejected, or its passkey is unknown or revoked. One error for every
+    /// reason; the reason is in the log.
+    /// </summary>
+    public static ResultError SignInInvalid { get; } = new(
+        ErrorKind.Validation, "passkeys.signin.invalid", PasskeyMessages.SignInInvalid());
 }

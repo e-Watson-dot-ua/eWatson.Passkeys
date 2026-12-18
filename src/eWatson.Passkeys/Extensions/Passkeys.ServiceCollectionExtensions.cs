@@ -1,5 +1,6 @@
 using eWatson.Passkeys.Ceremonies;
 using eWatson.Passkeys.Registration;
+using eWatson.Passkeys.SignIn;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 
@@ -36,6 +37,7 @@ public static class PasskeysServiceCollectionExtensions
         services.AddSingleton<PendingCeremonies>();
         services.AddSingleton<PasskeyServer>();
         services.AddScoped<IPasskeyRegistration, PasskeyRegistration>();
+        services.AddScoped<IPasskeySignIn, PasskeySignIn>();
         return services;
     }
 }

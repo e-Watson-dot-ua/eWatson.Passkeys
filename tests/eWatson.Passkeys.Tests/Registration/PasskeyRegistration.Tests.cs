@@ -133,7 +133,7 @@ public sealed class PasskeyRegistrationTests : IDisposable
     [Fact]
     public async Task CompleteAsync_CredentialIdAlreadyStored_IsRejected()
     {
-        _store.Stored.Add((await Register(Request)).Value.Passkey);
+        _store.Add((await Register(Request)).Value.Passkey);
 
         ShouldFail(await Register(Request with { UserId = Guid.NewGuid() }), PasskeyErrors.RegistrationInvalid);
     }

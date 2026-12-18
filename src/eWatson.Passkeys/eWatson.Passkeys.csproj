@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <Description>Passkey (WebAuthn) sign-in without ASP.NET Core: registration of passkeys. Sign-in is in development.</Description>
+    <Description>Passkey (WebAuthn) sign-in without ASP.NET Core: registration of passkeys and sign-in with them.</Description>
     <PackageTags>passkey;webauthn;fido2;authentication</PackageTags>
   </PropertyGroup>
 
