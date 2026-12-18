@@ -7,11 +7,11 @@ Passkey (WebAuthn) sign-in for .NET: registration of passkeys and sign-in with t
 ## What's Included
 
 - **eWatson.Passkeys** - the ceremonies, without ASP.NET Core: `AddPasskeys`, `IPasskeyRegistration`,
-  `IPasskeySignIn`; the application implements the storage of passkeys (`IPasskeyStore`).
+  `IPasskeySignIn`, one-time registration codes (`RegistrationCode`); the application implements the storage
+  of passkeys (`IPasskeyStore`).
 
 Planned, in development: `eWatson.Passkeys.AspNetCore` (token and cookie, session check, rate limit, ready
-endpoints, browser script) and one-time registration codes. All packages of this repository share one
-version.
+endpoints, browser script). All packages of this repository share one version.
 
 The package targets `net10.0` only.
 
@@ -97,6 +97,35 @@ if (result.IsSuccess)
 language. `Reference` is an id of your own (such as a one-time code) that comes back in
 `VerifiedRegistration.Reference`.
 
+### One-Time Registration Codes
+
+A code lets a user register a passkey without signing in: the first administrator, or after a lost passkey.
+The library makes, shows, reads and hashes codes; how long a code is valid, where it is stored and which
+codes still work, the application decides.
+
+```csharp
+// Issue: show the code once, store only its hash.
+RegistrationCode code = RegistrationCode.Generate();
+await db.AddCodeAsync(user.Id, code.Hash, expiresAt: now.AddHours(24), ct);
+return code.Display;                            // "K7MX-Q2PD-4RHW"
+
+// Use: find the stored code by the hash of what was typed.
+var stored = await db.FindValidCodeAsync(RegistrationCode.HashOf(typed), now, ct);
+if (stored is not null)
+{
+    PasskeyChallenge challenge = registration.Begin(
+        new PasskeyRegistrationRequest(stored.UserId, userName) { Reference = stored.Id });
+    // After CompleteAsync: mark the code with VerifiedRegistration.Reference used, in the same transaction
+    // that stores the passkey; if it was used meanwhile, store nothing.
+}
+```
+
+- 12 characters without look-alikes (no `0 O 1 I L U`), about 59 bits from a cryptographic generator.
+- Typed back, case, spaces and dashes do not matter, and Cyrillic look-alikes (`К`, `М`, `Х` and others)
+  count as Latin.
+- `Hash` is SHA-256 of the code. It never changes between versions, so codes already issued keep working.
+- `ToString()` never shows the code.
+
 ### Signing In
 
 ```csharp
@@ -142,7 +171,7 @@ user by the code; the reason of a rejection is only in the log.
   NuGet caches a package by its version, and the other project would silently keep the old content.
 - **1.0.0 is released when** (author 2026-12-18):
   - the core and `eWatson.Passkeys.AspNetCore` are done (token and cookie, session check, rate limit,
-    endpoints, browser script, one-time registration codes);
+    endpoints, browser script; one-time registration codes are done);
   - Tertia signs in through the library only, with no sign-in code of its own;
   - Tertia has used it for several weeks without a change of the API;
   - this README describes everything the packages contain.

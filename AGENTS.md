@@ -26,6 +26,7 @@ dotnet test --filter "FullyQualifiedName~PasskeySignInTests"
 ```
 eWatson.Passkeys              ← the ceremonies, without ASP.NET Core: AddPasskeys(), PasskeyOptions,
                                 IPasskeyRegistration, IPasskeySignIn, IPasskeyStore (implemented by the application),
+                                RegistrationCode (one-time codes: make, show, read typed, hash; no validity, no storage),
                                 PasskeyErrors; pending ceremonies in memory (Ceremonies/, internal)
 eWatson.Passkeys.AspNetCore   ← planned: token and cookie, session check, rate limit, endpoints, browser script
 ```

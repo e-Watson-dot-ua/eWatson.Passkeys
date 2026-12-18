@@ -2,6 +2,15 @@
 
 All packages of this repository share one version.
 
+## 1.0.0-preview.2 (2026-12-18)
+
+### Added
+
+- `RegistrationCode` (`eWatson.Passkeys.RegistrationCodes`): one-time registration codes. `Generate`,
+  `Display` (`K7MX-Q2PD-4RHW`), `Hash` (SHA-256) and `HashOf` for a code as typed: case, spaces, dashes and
+  Cyrillic look-alikes do not matter. The same codes and hashes as Tertia's, so codes Tertia has issued keep
+  working. Validity and storage stay with the application.
+
 ## 1.0.0-preview.1 (2026-12-18)
 
 The first version in a repository of its own. The code was started in the eWatson repository; its history
