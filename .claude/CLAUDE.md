@@ -31,7 +31,8 @@ eWatson.Passkeys              ← the ceremonies, without ASP.NET Core: AddPassk
 eWatson.Passkeys.AspNetCore   ← for ASP.NET Core: AddPasskeyToken (PasskeyTokenOptions, PasskeyTokenIssuer, PasskeyTokenCookie),
                                 AddPasskeyAuthentication (JwtBearer from the cookie; IPasskeySessions implemented by the
                                 application; PasskeySessionCheck), AddPasskeyRateLimit (policy "passkeys").
-                                Planned: ready endpoints, browser script
+                                MapPasskeyEndpoints (ready endpoints; IPasskeyAccounts implemented by the application;
+                                errors as ProblemDetails with "code"). Planned: browser script
 ```
 
 - The library verifies; the application stores. Nothing here writes a passkey, a counter or a session.

@@ -12,10 +12,11 @@ Passkey (WebAuthn) sign-in for .NET: registration of passkeys and sign-in with t
 - **eWatson.Passkeys.AspNetCore** - for ASP.NET Core: the access token and its cookie (`AddPasskeyToken`),
   authentication by the cookie with a check of the open session on every request
   (`AddPasskeyAuthentication`; the application implements `IPasskeySessions`), a rate limit for passkey
-  requests (`AddPasskeyRateLimit`).
+  requests (`AddPasskeyRateLimit`), ready endpoints for registration, sign-in and sign-out
+  (`MapPasskeyEndpoints`; the application implements `IPasskeyAccounts`).
 
-Planned, in development: ready endpoints and a browser script in `eWatson.Passkeys.AspNetCore`. All packages
-of this repository share one version.
+Planned, in development: a browser script in `eWatson.Passkeys.AspNetCore`. All packages of this repository
+share one version.
 
 The packages target `net10.0` only.
 
@@ -243,6 +244,60 @@ if (!await sessionCheck.IsStillOpenAsync(httpContext.User, ct))
     // The token expired or the session was closed: end the stream.
 }
 ```
+
+### Ready Endpoints
+
+Instead of writing the endpoints above yourself, map the ready ones. They need everything from
+[Registration](#registration-1) above, `AddPasskeys` and one more class of the application:
+
+```csharp
+builder.Services.AddScoped<IPasskeyAccounts, MyAccounts>();
+
+app.MapPasskeyEndpoints("/auth/passkeys");        // after UseAuthentication, UseAuthorization
+```
+
+| `POST` under the prefix | Who | Body | Success |
+| --- | --- | --- | --- |
+| `registration/options` | anyone | the application's own, may be empty | 200 `{ ceremonyId, options }` |
+| `registration` | anyone | `{ ceremonyId, response }` | 204 |
+| `sign-in/options` | anyone | none | 200 `{ ceremonyId, options }` |
+| `sign-in` | anyone | `{ ceremonyId, response }` | 204 and the token cookie |
+| `sign-out` | signed in | none | 204, the cookie removed |
+
+`options` goes to `navigator.credentials.create()` or `get()`; `response` is what that call gave, as JSON.
+All five are rate limited (`PasskeyRateLimit.Policy`). `MapPasskeyEndpoints` returns the group, for more
+conventions of the application.
+
+The application decides and stores; the library opens no transaction, each call is one operation of the
+application:
+
+```csharp
+public sealed class MyAccounts(MyDb db) : IPasskeyAccounts
+{
+    // Who registers: a one-time code in the body, or the signed-in user adding a passkey.
+    public async Task<Result<PasskeyRegistrationRequest>> FindRegistrantAsync(
+        PasskeyRegistrant registrant, CancellationToken ct) => ...;
+
+    public async Task<Result> StoreAsync(VerifiedRegistration registration, CancellationToken ct) => ...;
+
+    // Store the counter, open the session; the endpoint then issues the token.
+    public async Task<Result<PasskeySession>> OpenSessionAsync(
+        VerifiedSignIn signIn, PasskeyClient client, CancellationToken ct) => ...;
+
+    public async Task<Result> EndSessionAsync(PasskeySession session, CancellationToken ct) => ...;
+
+    // Optional: does nothing unless implemented.
+    public async Task OnSignInFailedAsync(PasskeySignInFailure failure, CancellationToken ct) => ...;
+}
+```
+
+`PasskeyRegistrant.Body` is the request body as sent (`Undefined` when empty or not JSON); keep a one-time
+code out of logs. `OnSignInFailedAsync` is called when the ceremony or the application rejects a sign-in,
+with the credential id the answer showed (not verified) and the client's address and User-Agent.
+
+Failures are ProblemDetails with the error's text as `title` and its code as `code`: the codes in
+[Errors](#errors) with 400, and the application's own with the status of their kind (`Validation` 400,
+`Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409, `Internal` 500).
 
 ## Versioning
 

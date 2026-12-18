@@ -70,7 +70,8 @@ public sealed class PasskeySessionCheck
         return await scope.ServiceProvider.GetRequiredService<IPasskeySessions>().FindActiveAsync(session, ct);
     }
 
-    private static PasskeySession? SessionOf(ClaimsPrincipal? user)
+    // The session the token names; null when not our token shape. Also used by the sign-out.
+    internal static PasskeySession? SessionOf(ClaimsPrincipal? user)
         => Guid.TryParse(user?.FindFirstValue(JwtRegisteredClaimNames.Jti), out var sessionId)
             && Guid.TryParse(user.FindFirstValue(JwtRegisteredClaimNames.Sub), out var userId)
             && Guid.TryParse(user.FindFirstValue(PasskeyTokenClaims.Passkey), out var passkeyId)
