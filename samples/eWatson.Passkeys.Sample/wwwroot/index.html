@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>eWatson.Passkeys sample</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
+    section { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+    input, button { font: inherit; padding: 0.4rem 0.8rem; }
+    #message { min-height: 1.5em; }
+    .error { color: #b00020; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>eWatson.Passkeys sample</h1>
+  <p id="message" role="status"></p>
+
+  <!-- Not signed in -->
+  <div id="signed-out" hidden>
+    <section>
+      <h2>Sign in</h2>
+      <button id="sign-in">Sign in with a passkey</button>
+    </section>
+    <section>
+      <h2>Register a passkey</h2>
+      <p>With the one-time code the server printed on its console.</p>
+      <input id="code" placeholder="K7MX-Q2PD-4RHW" autocomplete="off" aria-label="Registration code">
+      <button id="register">Register</button>
+    </section>
+  </div>
+
+  <!-- Signed in -->
+  <section id="signed-in" hidden>
+    <h2>Signed in as <span id="name"></span></h2>
+    <button id="add">Add another passkey</button>
+    <button id="sign-out">Sign out</button>
+  </section>
+
+  <script type="module">
+    import { register, signIn, signOut, PasskeyError } from '/passkeys.js';
+
+    // The prefix given to MapPasskeyEndpoints in Program.cs.
+    const prefix = '/auth/passkeys';
+
+    // Texts by the error's code: the codes are stable, the server's texts are not ours to show.
+    const texts = {
+      'passkeys.unsupported': 'This browser cannot use passkeys.',
+      'passkeys.exists': 'This device already holds a passkey of yours.',
+      'passkeys.offline': 'No connection to the server.',
+      'passkeys.registration.expired': 'That took too long: try again.',
+      'passkeys.signin.expired': 'That took too long: try again.',
+      'passkeys.signin.invalid': 'This passkey is not known here.',
+      'sample.code.invalid': 'The code is wrong, used or expired.',
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function say(text, isError = false) {
+      $('message').textContent = text;
+      $('message').className = isError ? 'error' : '';
+    }
+
+    // Who is signed in: /me answers 401 to anyone else.
+    async function refresh() {
+      const response = await fetch('/me');
+      const me = response.ok ? await response.json() : null;
+      $('signed-in').hidden = !me;
+      $('signed-out').hidden = !!me;
+      $('name').textContent = me?.name ?? '';
+    }
+
+    // Runs one action of a button; a closed prompt is no error worth a word.
+    async function run(action, done) {
+      say('');
+      try {
+        await action();
+        say(done);
+        await refresh();
+      } catch (error) {
+        if (!(error instanceof PasskeyError)) throw error;
+        if (error.code !== 'passkeys.cancelled') {
+          say(texts[error.code] ?? (error.title || 'Something went wrong.'), true);
+        }
+      }
+    }
+
+    $('sign-in').onclick = () => run(() => signIn(prefix), '');
+    $('register').onclick = () => run(
+      () => register(prefix, { code: $('code').value }),
+      'Passkey registered: now sign in with it.');
+    $('add').onclick = () => run(() => register(prefix), 'Passkey added.');
+    $('sign-out').onclick = () => run(() => signOut(prefix), 'Signed out.');
+
+    await refresh();
+  </script>
+</body>
+</html>
