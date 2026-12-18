@@ -139,11 +139,11 @@ if [ "$SKIP_BUILD" = false ]; then
     write_success "Build completed"
 fi
 
-# Pack all library projects (test projects are not packable)
+# Pack the projects under src/ only: packing the solution warns about every project that is
+# not packable (the sample).
 write_step "Creating NuGet packages"
 
 PACK_ARGS=(
-    pack eWatson.Passkeys.slnx
     --configuration "$CONFIGURATION"
     --output "$OUTPUT_DIR"
 )
@@ -160,7 +160,9 @@ if [ -n "$VERSION" ]; then
     PACK_ARGS+=("-p:Version=$VERSION")
 fi
 
-dotnet "${PACK_ARGS[@]}"
+for project in src/*/*.csproj; do
+    dotnet pack "$project" "${PACK_ARGS[@]}"
+done
 
 write_success "Packages created successfully"
 

@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     This script runs the tests of the browser script (Node.js needed), builds the
-    eWatson.Passkeys solution and creates NuGet packages for all projects. Packages are
+    eWatson.Passkeys solution and creates NuGet packages for the projects under src/. Packages are
     output to the ./nupkgs directory.
 
 .PARAMETER Version
@@ -158,14 +158,17 @@ if ($Version) {
     $packArgs += "-p:Version=$Version"
 }
 
-# Pack all library projects (test projects are not packable)
+# Pack the projects under src/ only: packing the solution warns about every project that is
+# not packable (the sample).
 Write-Step "Creating NuGet packages"
 
-& dotnet pack $SolutionFile @packArgs
-
-if ($LASTEXITCODE -ne 0) {
-    Write-Error-Message "Pack failed"
-    exit $LASTEXITCODE
+$projects = Get-ChildItem -Path (Join-Path $PSScriptRoot 'src') -Filter *.csproj -Recurse
+foreach ($project in $projects) {
+    & dotnet pack $project.FullName @packArgs
+    if ($LASTEXITCODE -ne 0) {
+        Write-Error-Message "Pack failed: $($project.Name)"
+        exit $LASTEXITCODE
+    }
 }
 
 Write-Success "Packages created successfully"
