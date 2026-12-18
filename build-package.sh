@@ -37,7 +37,7 @@ usage() {
 Usage: $0 [OPTIONS]
 
 Build and package eWatson.Passkeys NuGet packages. Runs the tests of the browser script
-first (Node.js needed).
+(Node.js needed) and the .NET tests first.
 
 OPTIONS:
     -v, --version VERSION       Override package version
@@ -138,6 +138,25 @@ if [ "$SKIP_BUILD" = false ]; then
     dotnet "${BUILD_ARGS[@]}"
     write_success "Build completed"
 fi
+
+# .NET tests of the whole solution: no package from a build whose tests fail. After the build
+# above, the tests run on its output; with --skip-build, dotnet test builds them itself.
+write_step "Running the .NET tests ($CONFIGURATION)"
+TEST_ARGS=(test eWatson.Passkeys.slnx --configuration "$CONFIGURATION")
+
+if [ "$SKIP_BUILD" = true ]; then
+    if [ -n "$VERSION" ]; then
+        TEST_ARGS+=("-p:Version=$VERSION")
+    fi
+else
+    TEST_ARGS+=(--no-build)
+fi
+
+if ! dotnet "${TEST_ARGS[@]}"; then
+    write_error ".NET tests failed"
+    exit 1
+fi
+write_success ".NET tests passed"
 
 # Pack the projects under src/ only: packing the solution warns about every project that is
 # not packable (the sample).

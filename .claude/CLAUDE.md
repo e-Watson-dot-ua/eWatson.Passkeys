@@ -20,7 +20,7 @@ dotnet run --project samples/eWatson.Passkeys.Sample --launch-profile http
 # Run a single test by name (filter)
 dotnet test --filter "FullyQualifiedName~PasskeySignInTests"
 
-# Build & pack NuGet (outputs to ./nupkgs); runs the browser script tests first
+# Build & pack NuGet (outputs to ./nupkgs); runs the browser script and .NET tests first
 .\build-package.ps1                          # Release, with symbols
 .\build-package.ps1 -Version 1.0.0-preview.2 # specific version
 ```
