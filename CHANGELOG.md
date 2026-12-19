@@ -2,6 +2,25 @@
 
 All packages of this repository share one version.
 
+## 1.0.0-preview.6 (2026-12-19)
+
+### Added
+
+- The messages of `PasskeyErrors` in English and Ukrainian: read in the current UI culture each time an
+  error is read, Ukrainian for `uk` and `uk-UA`, English for any other. The application sets the culture per
+  request (request localization); the ProblemDetails `title` of the ready endpoints follows it. The package
+  `eWatson.Passkeys` now carries `uk/eWatson.Passkeys.resources.dll`. Codes and English texts are unchanged.
+- `Scripts/passkeys.d.ts`: TypeScript types of the browser script, in the repository (not in the package), for
+  an application to copy; a test keeps them equal to the script's exports and codes.
+- `samples/eWatson.Passkeys.Sample`: an application that signs in with passkeys only, on the ready endpoints
+  and the browser script, everything in memory; instructions in English and Ukrainian. Not packed.
+
+### Changed
+
+- `PasskeyErrors` returns a new error on every read (it carries the text of the current culture); errors
+  still compare equal by value.
+- `build-package` runs the .NET tests too, and packs only the projects under `src/`.
+
 ## 1.0.0-preview.5 (2026-12-18)
 
 ### Added
