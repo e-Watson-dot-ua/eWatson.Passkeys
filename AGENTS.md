@@ -37,7 +37,8 @@ eWatson.Passkeys.AspNetCore   ← for ASP.NET Core: AddPasskeyToken (PasskeyToke
                                 application; PasskeySessionCheck), AddPasskeyRateLimit (policy "passkeys").
                                 MapPasskeyEndpoints (ready endpoints; IPasskeyAccounts implemented by the application;
                                 errors as ProblemDetails with "code"). MapPasskeyScript (the browser script
-                                Scripts/passkeys.js: plain ES module, no build, embedded resource; tests in
+                                Scripts/passkeys.js: plain ES module, no build, embedded resource; its TypeScript
+                                types in Scripts/passkeys.d.ts, not packed, kept equal by a test; tests in
                                 tests/eWatson.Passkeys.Scripts.Tests with node --test)
 ```
 
