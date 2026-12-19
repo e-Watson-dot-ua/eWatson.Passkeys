@@ -165,6 +165,12 @@ example to record whose passkey a failed sign-in showed. It is never proof of wh
 Expected failures are `ResultError`s with `ErrorKind.Validation` and a stable code. Choose the text for the
 user by the code; the reason of a rejection is only in the log.
 
+The message of an error is a text for the user, in English or Ukrainian: in the current UI culture at the
+moment the error is read (`CultureInfo.CurrentUICulture`), Ukrainian for `uk` and `uk-UA`, English for any
+other. The library does not choose the language; set it per request, for example with
+`app.UseRequestLocalization(...)`. The messages of wrong settings (`GuardException`, at start-up) are for the
+developer and always English.
+
 | Code | Meaning |
 | --- | --- |
 | `passkeys.registration.expired` | The registration is unknown, already answered or older than 5 minutes: start again. |
@@ -301,9 +307,10 @@ public sealed class MyAccounts(MyDb db) : IPasskeyAccounts
 code out of logs. `OnSignInFailedAsync` is called when the ceremony or the application rejects a sign-in,
 with the credential id the answer showed (not verified) and the client's address and User-Agent.
 
-Failures are ProblemDetails with the error's text as `title` and its code as `code`: the codes in
-[Errors](#errors) with 400, and the application's own with the status of their kind (`Validation` 400,
-`Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409, `Internal` 500).
+Failures are ProblemDetails with the error's text as `title` (in the request's language, see [Errors](#errors))
+and its code as `code`: the codes in [Errors](#errors) with 400, and the application's own with the status
+of their kind (`Validation` 400, `Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409,
+`Internal` 500).
 
 ### Browser Script
 
@@ -368,6 +375,35 @@ ceremony itself; with the functions above it never needs them.
 
 The script is cached with an ETag and `Cache-Control: no-cache`: the browser asks every time and gets 304 until
 the package changes, so a new version is used at once.
+
+#### TypeScript
+
+The types of the script are in
+[`src/eWatson.Passkeys.AspNetCore/Scripts/passkeys.d.ts`](src/eWatson.Passkeys.AspNetCore/Scripts/passkeys.d.ts),
+not in the package: copy the file beside the page's code, and copy it again when you take a new version. It
+needs the DOM library of TypeScript (`"lib": ["dom", …]`) for the WebAuthn JSON types. The script stays on the
+server and is loaded at run time, typed by the copied file:
+
+```ts
+type PasskeyScript = typeof import('./passkeys');
+
+// The path given to MapPasskeyScript. A string variable, so the bundler leaves the import to the browser.
+const scriptUrl: string = '/passkeys.js';
+
+export async function signInWithPasskey(): Promise<void> {
+  const { signIn, PasskeyError } = (await import(scriptUrl)) as PasskeyScript;
+  try {
+    await signIn('/auth/passkeys');
+  } catch (error) {
+    if (error instanceof PasskeyError && error.code === 'passkeys.cancelled') return;
+    throw error;
+  }
+}
+```
+
+`PasskeyError.code` suggests the script's own codes (`PasskeyScriptCode`) and takes any other string: the
+server's codes, the application's included. A test of the repository checks that the types and the script
+declare the same exports.
 
 ## Versioning
 
