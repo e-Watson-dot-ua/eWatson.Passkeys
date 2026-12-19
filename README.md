@@ -165,6 +165,12 @@ example to record whose passkey a failed sign-in showed. It is never proof of wh
 Expected failures are `ResultError`s with `ErrorKind.Validation` and a stable code. Choose the text for the
 user by the code; the reason of a rejection is only in the log.
 
+The message of an error is a text for the user, in English or Ukrainian: in the current UI culture at the
+moment the error is read (`CultureInfo.CurrentUICulture`), Ukrainian for `uk` and `uk-UA`, English for any
+other. The library does not choose the language; set it per request, for example with
+`app.UseRequestLocalization(...)`. The messages of wrong settings (`GuardException`, at start-up) are for the
+developer and always English.
+
 | Code | Meaning |
 | --- | --- |
 | `passkeys.registration.expired` | The registration is unknown, already answered or older than 5 minutes: start again. |
@@ -301,9 +307,10 @@ public sealed class MyAccounts(MyDb db) : IPasskeyAccounts
 code out of logs. `OnSignInFailedAsync` is called when the ceremony or the application rejects a sign-in,
 with the credential id the answer showed (not verified) and the client's address and User-Agent.
 
-Failures are ProblemDetails with the error's text as `title` and its code as `code`: the codes in
-[Errors](#errors) with 400, and the application's own with the status of their kind (`Validation` 400,
-`Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409, `Internal` 500).
+Failures are ProblemDetails with the error's text as `title` (in the request's language, see [Errors](#errors))
+and its code as `code`: the codes in [Errors](#errors) with 400, and the application's own with the status
+of their kind (`Validation` 400, `Unauthorized` 401, `Forbidden` 403, `NotFound` 404, `Conflict` 409,
+`Internal` 500).
 
 ### Browser Script
 

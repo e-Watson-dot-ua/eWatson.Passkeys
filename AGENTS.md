@@ -59,7 +59,7 @@ eWatson.Passkeys.AspNetCore   ← for ASP.NET Core: AddPasskeyToken (PasskeyToke
 
 **Anything from outside** (the browser's answer) must not become an exception: broken JSON or spoilt fields are a rejection.
 
-**String resources** — all messages are kept in `Resources/PasskeyMessages.cs` with `PasskeyMessages.resx`. Do not inline message strings.
+**String resources** — all messages are kept in resources, never inline. Messages for the developer (settings, guards) are English, read in the invariant culture: `Resources/PasskeyMessages.cs` with `PasskeyMessages.resx` (and the AspNetCore `*Messages`). Texts the user reads (the `PasskeyErrors` messages) are in `Resources/PasskeyErrorMessages.cs` with `PasskeyErrorMessages.resx` (English) and `PasskeyErrorMessages.uk.resx`, read in `CurrentUICulture`: every new text needs both.
 
 **Usings** — alias directives (`using X = A.B.X;`) form their own group after the other `using` lines, separated by a blank line.
 
